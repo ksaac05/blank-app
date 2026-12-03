@@ -234,17 +234,28 @@ with tabs[1]:
                 st.error(f"An error occurred while loading the portfolio: {e}")
 ''')
 print("streamlit_app.py file written successfully!")
-# 1. Install Streamlit and localtunnel
-!pip install streamlit --quiet
-!npm install -g localtunnel
-
-# 2. Get your public IP address (needed as the tunnel password/endpoint IP)
-print("Your public IP address (use this as the password for localtunnel if prompted):")
-!curl ipv4.icanhazip.com
-
-# 3. Start the Streamlit server in the background and establish the localtunnel
+import time
 import subprocess
+
+# 1. Install Streamlit and localtunnel
+print("Installing requirements...")
+!pip install streamlit --quiet
+!npm install -g localtunnel --quiet
+
+# 2. Start the Streamlit server in the background on port 8501
+print("Starting Streamlit server in the background...")
 subprocess.Popen(["streamlit", "run", "streamlit_app.py", "--server.port", "8501"])
 
-# Expose port 8501 using localtunnel
-!npx localtunnel --port 8501
+# Wait for Streamlit server to spin up fully
+time.sleep(5)
+
+# 3. Retrieve your external IP address
+# You must copy this IP and paste it into the tunnel web page as the password if prompted!
+print("\n--- IMPORTANT ACCESS DETAILS ---")
+print("Your Tunnel Password / Endpoint IP is:")
+!curl -s ipv4.icanhazip.com
+print("--------------------------------\n")
+
+# 4. Expose the port with npx -y localtunnel to avoid interactive prompts
+print("Launching localtunnel... Click the link that appears below to view your dashboard:")
+!npx -y localtunnel --port 8501
